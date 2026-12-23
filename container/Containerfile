@@ -1,0 +1,244 @@
+# =============================================================================
+# rp2350-build -- generic build container for Raspberry Pi RP2350 (Pico 2 /
+# Pico 2 W) projects built with the Raspberry Pi Pico SDK, and ESP32-S3
+# projects built with the pinned ESP-IDF toolchain.
+#
+# Base image:      debian:trixie-slim  (preferred base, per site container rules)
+# Image:           registry.wormley.com/ai/rp2350-build:latest
+#
+# Contains:
+#   * arm-none-eabi GCC 14.2 cross toolchain (C + C++, newlib) -- supports the
+#     RP2350's Cortex-M33 (Armv8-M Mainline) target
+#   * cmake, ninja, make, python3, git, ccache and friends
+#   * picotool <PICOTOOL_VERSION> (built from source; Debian only ships 2.1.1,
+#     which pico-sdk 2.3.x rejects) -- installed with its CMake package config
+#     so pico-sdk finds it instead of fetching/building it per project
+#   * pioasm <PICO_SDK_VERSION> (built from the pinned pico-sdk sources, also
+#     with a CMake package config, so PIO sources compile without a per-project
+#     pioasm build)
+#   * pico-sdk <PICO_SDK_VERSION> vendored at /opt/pico-sdk, with the optional
+#     submodules checked out (tinyusb, lwip, btstack, mbedtls, cyw43-driver) so
+#     USB / lwIP / Bluetooth / Wi-Fi libraries can build
+#   * LVGL <LVGL_VERSION> vendored at /opt/lvgl
+#     (/pico-sdk and /lvgl symlinks exist for projects that reference "../lvgl",
+#     and $CPATH=/opt/include makes `#include "lvgl/lvgl.h"` work too)
+#   * ESP-IDF <ESP_IDF_VERSION> and ESP32-S3 Xtensa tools at /opt/esp-idf and
+#     /opt/esp-tools (source /opt/esp-idf/export.sh before using idf.py)
+#
+# There is deliberately NO flashing/debug hardware support: this container has
+# no USB/device access. picotool is still built with libusb support so that
+# `picotool info/load` work if the image is ever run on a machine that does
+# have device access (e.g. with `podman run --device ...`).
+# =============================================================================
+
+ARG PICO_SDK_VERSION=2.3.1
+ARG PICOTOOL_VERSION=2.3.1
+ARG ESP_IDF_VERSION=6.1.1
+
+# -----------------------------------------------------------------------------
+# Host tools: pioasm (from the pinned pico-sdk) and picotool.
+# Both are installed to /usr/local together with their lib/cmake/<name> CMake
+# package configs, so pico_sdk_init()/pico_init_pioasm() find them instead of
+# fetching and rebuilding them per project.
+# -----------------------------------------------------------------------------
+FROM docker.io/library/debian:trixie-slim AS tools-build
+ARG PICO_SDK_VERSION
+ARG PICOTOOL_VERSION
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        build-essential cmake ninja-build git ca-certificates pkg-config \
+        libusb-1.0-0-dev; \
+    # picotool's CMake needs a pico-sdk checkout (>= 2.1.0); use the same
+    # revision that gets vendored into the final image.
+    git clone --depth 1 --branch "${PICO_SDK_VERSION}" \
+        https://github.com/raspberrypi/pico-sdk.git /opt/pico-sdk; \
+    # --- pioasm ---
+    cmake -S /opt/pico-sdk/tools/pioasm -B /build/pioasm -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DPIOASM_VERSION_STRING="${PICO_SDK_VERSION}" \
+        -DCMAKE_INSTALL_PREFIX=/usr/local; \
+    cmake --build /build/pioasm --parallel "$(nproc)"; \
+    cmake --install /build/pioasm; \
+    /usr/local/bin/pioasm --version; \
+    # --- picotool ---
+    git clone --depth 1 --branch "${PICOTOOL_VERSION}" \
+        https://github.com/raspberrypi/picotool.git /src/picotool; \
+    cmake -S /src/picotool -B /build/picotool -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr/local \
+        -DPICO_SDK_PATH=/opt/pico-sdk; \
+    cmake --build /build/picotool --parallel "$(nproc)"; \
+    cmake --install /build/picotool; \
+    /usr/local/bin/picotool version; \
+    rm -rf /var/lib/apt/lists/* /build /src
+
+# -----------------------------------------------------------------------------
+# Final image
+# -----------------------------------------------------------------------------
+FROM docker.io/library/debian:trixie-slim
+
+ARG PICO_SDK_VERSION=2.3.1
+ARG LVGL_VERSION=9.5.0
+ARG PICOTOOL_VERSION=2.3.1
+ARG ESP_IDF_VERSION=6.1.1
+ARG BUILD_DATE
+ARG VCS_REF=local
+# Keep only the M-profile (and RP2040/RP2350) multilib variants of newlib and
+# libstdc++: the full Debian set carries A/R-profile builds we can never use and
+# costs ~1.8 GB. Set --build-arg PRUNE_MULTILIB=0 to keep everything.
+ARG PRUNE_MULTILIB=1
+
+LABEL org.opencontainers.image.title="rp2350-build" \
+      org.opencontainers.image.description="RP2350 and ESP32-S3 build container: Pico SDK, ESP-IDF, LVGL, picotool, pioasm" \
+      org.opencontainers.image.version="${PICO_SDK_VERSION}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
+      org.opencontainers.image.revision="${VCS_REF}" \
+      org.opencontainers.image.source="container" \
+      com.wormley.pico-sdk.version="${PICO_SDK_VERSION}" \
+      com.wormley.lvgl.version="${LVGL_VERSION}" \
+      com.wormley.picotool.version="${PICOTOOL_VERSION}" \
+      com.wormley.esp-idf.version="${ESP_IDF_VERSION}"
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        # --- cross toolchain for RP2350 (Cortex-M33 / Armv8-M Mainline) --- \
+        gcc-arm-none-eabi \
+        binutils-arm-none-eabi \
+        libnewlib-arm-none-eabi \
+        libstdc++-arm-none-eabi-newlib \
+        libstdc++-arm-none-eabi-dev \
+        # --- native build tools needed by pico-sdk / LVGL --- \
+        build-essential \
+        cmake \
+        ninja-build \
+        make \
+        pkg-config \
+        python3 \
+        python3-venv \
+        python3-pip \
+        flex \
+        bison \
+        gperf \
+        dfu-util \
+        libssl-dev \
+        libtool \
+        ccache \
+        # --- source / archive handling --- \
+        git \
+        ca-certificates \
+        curl \
+        wget \
+        unzip \
+        zip \
+        xz-utils \
+        rsync \
+        # --- picotool runtime dependency --- \
+        libusb-1.0-0 \
+        # --- debugging against a remote gdb server (no local hardware) --- \
+        gdb-multiarch \
+        # --- misc convenience --- \
+        file \
+        less \
+        vim-tiny \
+        procps; \
+    rm -rf /var/lib/apt/lists/*; \
+    # Drop unusable multilib variants -- in THIS layer, because a later RUN that
+    # deletes them would only add overlayfs whiteouts and not shrink the image.
+    # Kept: Cortex-M0/M0+ (v6-m, original Pico), M3 (v7-m), M4/M7 (v7e-m*),
+    # Cortex-M23/33/35/55 (v8-m.base, v8-m.main*, nofp) + default ARM flavour.
+    if [ "${PRUNE_MULTILIB}" = "1" ]; then \
+        for base in /usr/lib/gcc/arm-none-eabi/*/thumb /usr/lib/arm-none-eabi/newlib/thumb; do \
+            [ -d "$base" ] || continue; \
+            for d in "$base"/*; do \
+                [ -d "$d" ] || continue; \
+                case "$(basename "$d")" in \
+                    v6-m|v7-m|v7e-m|v7e-m+fp|v7e-m+dp|v8-m.base|v8-m.main|v8-m.main+fp|v8-m.main+dp|nofp) continue ;; \
+                esac; \
+                rm -rf "$d"; \
+            done; \
+        done; \
+        rm -rf /usr/lib/arm-none-eabi/newlib/arm/v5te /usr/lib/gcc/arm-none-eabi/*/arm/v5te; \
+    fi; \
+    # sanity: the RP2350 (Cortex-M33) multilibs must still resolve
+    for cpu in cortex-m33 cortex-m33+nodsp cortex-m0plus; do \
+        d=$(arm-none-eabi-gcc -mcpu="$cpu" -mthumb -print-multi-directory); \
+        echo "multilib for $cpu -> $d"; \
+        test -d "/usr/lib/gcc/arm-none-eabi"/*"/$d" || test "$d" = "."; \
+    done; \
+    arm-none-eabi-gcc -mcpu=cortex-m33 -mthumb -print-search-dirs >/dev/null
+
+# picotool + pioasm (binaries, CMake package configs, picotool data files)
+COPY --from=tools-build /usr/local /usr/local/
+
+# Vendored pico-sdk and LVGL checkouts (pinned tags, provenance in /opt/build/VERSIONS)
+RUN set -eux; \
+    git clone --depth 1 --branch "${PICO_SDK_VERSION}" \
+        https://github.com/raspberrypi/pico-sdk.git /opt/pico-sdk; \
+    # Optional pico-sdk submodules, needed by libraries projects commonly use:
+    # tinyusb (tinyusb_device / pico_stdio_usb), lwip (pico_lwip_*),
+    # btstack + mbedtls (Bluetooth), cyw43-driver (Pico W / Pico 2 W Wi-Fi).
+    # Without them a build that links those libraries dies on missing headers.
+    git -C /opt/pico-sdk submodule update --init --depth 1 --recursive \
+        lib/tinyusb lib/lwip lib/btstack lib/mbedtls lib/cyw43-driver; \
+    git clone --depth 1 --branch "v${LVGL_VERSION}" \
+        https://github.com/lvgl/lvgl.git /opt/lvgl; \
+    # LVGL's desktop test suite and documentation are not needed to build
+    # firmware; they account for ~80 MB.
+    rm -rf /opt/lvgl/tests /opt/lvgl/docs; \
+    # Many pico-sdk projects reference the SDK / LVGL as an adjacent directory
+    # (e.g. add_subdirectory(../lvgl lvgl)). With a project mounted at /work,
+    # "../" is "/", so provide those paths too.
+    ln -s /opt/pico-sdk /pico-sdk; \
+    ln -s /opt/lvgl /lvgl; \
+    # Code written as `#include "lvgl/lvgl.h"` needs the *parent* of the lvgl
+    # directory on the include path: $CPATH adds /opt/include, which holds a
+    # `lvgl` symlink (keeps / itself off the include path).
+    mkdir -p /opt/include; \
+    ln -s /opt/lvgl /opt/include/lvgl; \
+    { \
+      echo "pico-sdk ${PICO_SDK_VERSION} $(git -C /opt/pico-sdk rev-parse HEAD)"; \
+      echo "lvgl ${LVGL_VERSION} $(git -C /opt/lvgl rev-parse HEAD)"; \
+      echo "picotool ${PICOTOOL_VERSION} (built from source, /usr/local/bin/picotool)"; \
+      echo "pioasm $(/usr/local/bin/pioasm --version 2>&1 | head -1)"; \
+      echo "gcc $(arm-none-eabi-gcc --version | head -1)"; \
+      echo "g++ $(arm-none-eabi-g++ --version | head -1)"; \
+      echo "cmake $(cmake --version | head -1)"; \
+      echo "ninja $(ninja --version)"; \
+      echo "python3 $(python3 --version)"; \
+      echo "built ${BUILD_DATE:-unknown}"; \
+    } > /opt/build-versions.txt
+
+# Keep a copy of the Containerfile inside the image for future reference.
+COPY Containerfile README.md rp2350-build.sh /opt/build/
+
+# ESP-IDF and its Xtensa ESP32-S3 tools. The installer is target-specific so
+# the image does not carry toolchains for unrelated ESP32 variants.
+RUN set -eux; \
+    git clone --depth 1 --branch "v${ESP_IDF_VERSION}" \
+        https://github.com/espressif/esp-idf.git /opt/esp-idf; \
+    git -C /opt/esp-idf submodule update --init --recursive --depth 1; \
+    IDF_TOOLS_PATH=/opt/esp-tools /opt/esp-idf/install.sh esp32s3; \
+    echo "esp-idf ${ESP_IDF_VERSION} $(git -C /opt/esp-idf rev-parse HEAD)" >> /opt/build-versions.txt; \
+    echo 'export IDF_TOOLS_PATH=/opt/esp-tools; source /opt/esp-idf/export.sh >/dev/null 2>&1' > /etc/profile.d/esp-idf.sh; \
+    /bin/bash -lc 'export IDF_TOOLS_PATH=/opt/esp-tools; source /opt/esp-idf/export.sh >/dev/null && idf.py --version'
+
+# Mounted git checkouts are owned by a different uid; don't fight over it.
+RUN git config --system --add safe.directory '*'
+
+ENV PICO_SDK_PATH=/opt/pico-sdk \
+    IDF_PATH=/opt/esp-idf \
+    IDF_TOOLS_PATH=/opt/esp-tools \
+    LVGL_PATH=/opt/lvgl \
+    CPATH=/opt/include \
+    PICOTOOL=/usr/local/bin/picotool \
+    CCACHE_DIR=/ccache \
+    CCACHE_BASEDIR=/work
+
+WORKDIR /work
+
+CMD ["/bin/bash", "-l"]

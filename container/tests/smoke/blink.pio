@@ -1,0 +1,20 @@
+; Smoke test PIO program (exercises pioasm from the container)
+.program blink
+
+blink:
+    set pins 1 [31]
+    set pins 0 [31]
+    jmp blink
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+static inline void blink_program_init(PIO pio, uint sm, uint offset, uint pin) {
+    pio_sm_config c = blink_program_get_default_config(offset);
+    sm_config_set_set_pins(&c, pin, 1);
+    pio_gpio_init(pio, pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}

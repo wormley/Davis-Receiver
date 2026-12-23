@@ -1,0 +1,13 @@
+# Firmware and dependency build outputs
+pico/build-container/
+pico/.pio/
+esp32/build-esp-idf/
+esp32/managed_components/
+esp32/sdkconfig
+esp32/sdkconfig.old
+container/tests/smoke/build/
+
+# Python and editor files
+__pycache__/
+*.pyc
+.vscode/

@@ -1,0 +1,4 @@
+build-esp-idf/
+managed_components/
+sdkconfig
+sdkconfig.old

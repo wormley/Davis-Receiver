@@ -1,0 +1,6 @@
+# RadioLib's ESP-IDF HAL uses the FreeRTOS tick as its timing source.
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+# The MQTT publisher calls lwIP's raw API from its own task and from radio/UI tasks.
+CONFIG_LWIP_TCPIP_CORE_LOCKING=y

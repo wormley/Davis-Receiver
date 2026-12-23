@@ -1,0 +1,27 @@
+idf_component_register(
+    SRCS
+        "app_main.cpp"
+        "app_state.cpp"
+        "bme280.cpp"
+        "davis_receiver.cpp"
+        "display.cpp"
+        "i2c_bus.cpp"
+        "mqtt_sender.cpp"
+        "settings.cpp"
+        "uart_log.cpp"
+        "udp_sender.cpp"
+        "wifi_manager.cpp"
+        "${IDF_PATH}/components/lwip/lwip/src/apps/mqtt/mqtt.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        RadioLib
+        driver
+        esp_driver_i2c
+        esp_event
+        esp_http_server
+        esp_netif
+        esp_timer
+        esp_wifi
+        lwip
+        nvs_flash
+)
