@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build the rp2350-build container (and push it to the registry).
+# Build the Davis Receiver container (optionally push it with PUSH=1).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-IMAGE="${IMAGE:-registry.wormley.com/ai/rp2350-build:latest}"
+IMAGE="${IMAGE:-davis-receiver-build:latest}"
 PICO_SDK_VERSION="${PICO_SDK_VERSION:-2.3.1}"
 LVGL_VERSION="${LVGL_VERSION:-9.5.0}"
 PICOTOOL_VERSION="${PICOTOOL_VERSION:-2.3.1}"
@@ -21,7 +21,7 @@ podman build \
 
 echo "built $IMAGE"
 
-if [[ "${PUSH:-1}" == "1" ]]; then
+if [[ "${PUSH:-0}" == "1" ]]; then
     # The environment is ephemeral: the image must live in the registry.
     podman push "$IMAGE" || echo "WARNING: push failed - registry offline? re-run: podman push $IMAGE" >&2
 fi

@@ -127,7 +127,7 @@ cd /root/code/Davis-Receiver/esp32
 ./build-heltec.sh
 ```
 
-The script runs the image `registry.wormley.com/ai/rp2350-build:latest` through
+The script runs the image `davis-receiver-build:latest` through
 `../container/rp2350-build.sh`. Equivalent manual invocation:
 
 ```sh
@@ -222,6 +222,9 @@ check:
    conversion. UDP is intentionally unacknowledged, so packet loss is possible.
 
 ## Upstream sources and licenses
+
+The original project code is distributed under GPLv3; see `LICENSE`. The
+component-specific terms are collected in `THIRD_PARTY_NOTICES.md`.
 
 This project retains the notices of the sources from which its behavior and
 tables were derived:

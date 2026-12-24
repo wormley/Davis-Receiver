@@ -78,11 +78,12 @@ first build can take some time and requires network access):
 
 ```sh
 cd /root/code/Davis-Receiver/container
-PUSH=0 ./build.sh
+./build.sh
 ```
 
-Remove `PUSH=0` or use `./build.sh` normally to push the image to
-`registry.wormley.com/ai/rp2350-build:latest`.
+The image is tagged `davis-receiver-build:latest` locally; no registry is
+required. If you later have a registry available, set `IMAGE` to a
+registry-qualified tag and use `PUSH=1 ./build.sh` to push it explicitly.
 
 Then build either target or both:
 
@@ -148,8 +149,20 @@ PYTHONPATH=/path/to/weewx/lib/python3.9/site-packages:/path/to/weewx/bin \
   RadioLib/ESP-IDF details, and licenses.
 - `container/README.md` — container creation and build instructions.
 - `weewx/DAVISUDP.md` — WeeWX deployment and testing.
+- `pico/LICENSE`, `esp32/LICENSE`, and `weewx/LICENSE` — the GPLv3 license for
+  the original code in each directory. Each directory also has a
+  `THIRD_PARTY_NOTICES.md` file describing the retained upstream licenses.
 
 The projects retain the notices of the Feather-Davis/VPTools/DavisRFM69
 heritage, gsa700/davis-rx, RadioLib, Raspberry Pi Pico SDK/examples, lwIP,
 ESP-IDF, Heltec hardware documentation, and weewx-mqtt/subscribe. Consult the
 individual source headers and the notices in the board directories.
+
+## Licenses
+
+The original code in each sender and helper directory is licensed under GPLv3.
+Upstream components are not relicensed: their original license and copyright
+notices remain in place, including the inherited CC-BY-SA 3.0 material in the
+DavisRFM69 sources and frequency data. The complete GPLv3 text is included in
+each of `pico/LICENSE`, `esp32/LICENSE`, and `weewx/LICENSE`; component-specific
+terms are documented in the corresponding `THIRD_PARTY_NOTICES.md` files.

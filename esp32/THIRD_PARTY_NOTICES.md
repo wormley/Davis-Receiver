@@ -1,5 +1,10 @@
 # Third-party notices
 
+The original project code in this directory is distributed under GPLv3; see
+`LICENSE`. Upstream components and inherited materials retain their own
+licenses. In particular, the inherited DavisRFM69 frequency data carries
+CC-BY-SA 3.0 attribution and is not relicensed by this file.
+
 - Feather-Davis-PIO and its FeatherM0_Davis_ISS_rx heritage:
   https://github.com/jlf001/FeatherM0_Davis_ISS_rx/ ; see the GPL/CC-BY-SA
   notices in the original source files and `../pico/README.md`.

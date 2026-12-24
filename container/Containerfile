@@ -4,7 +4,7 @@
 # projects built with the pinned ESP-IDF toolchain.
 #
 # Base image:      debian:trixie-slim  (preferred base, per site container rules)
-# Image:           registry.wormley.com/ai/rp2350-build:latest
+# Image:           davis-receiver-build:latest (local tag)
 #
 # Contains:
 #   * arm-none-eabi GCC 14.2 cross toolchain (C + C++, newlib) -- supports the
@@ -89,7 +89,7 @@ ARG VCS_REF=local
 # costs ~1.8 GB. Set --build-arg PRUNE_MULTILIB=0 to keep everything.
 ARG PRUNE_MULTILIB=1
 
-LABEL org.opencontainers.image.title="rp2350-build" \
+LABEL org.opencontainers.image.title="davis-receiver-build" \
       org.opencontainers.image.description="RP2350 and ESP32-S3 build container: Pico SDK, ESP-IDF, LVGL, picotool, pioasm" \
       org.opencontainers.image.version="${PICO_SDK_VERSION}" \
       org.opencontainers.image.created="${BUILD_DATE}" \

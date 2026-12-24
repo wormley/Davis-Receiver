@@ -19,18 +19,19 @@ cd /root/code/Davis-Receiver/container
 ./build.sh
 ```
 
-`build.sh` tags the image as `registry.wormley.com/ai/rp2350-build:latest` and
-pushes it by default. To build without pushing:
+`build.sh` tags and builds the image locally as `davis-receiver-build:latest`.
+It does not push by default. To push to a registry you control, set `IMAGE` to
+the desired registry-qualified tag and opt in explicitly:
 
 ```sh
-PUSH=0 ./build.sh
+IMAGE=your-registry.example/davis-receiver-build:latest PUSH=1 ./build.sh
 ```
 
 The equivalent direct Podman command is:
 
 ```sh
 podman build --platform linux/amd64 -f Containerfile \
-  -t registry.wormley.com/ai/rp2350-build:latest .
+  -t davis-receiver-build:latest .
 ```
 
 The image is large because it contains both toolchains. The first build needs

@@ -30,3 +30,9 @@ PYTHONPATH=/path/to/weewx/lib/python3.9/site-packages:/path/to/weewx/bin \
 ```
 
 See `DAVISUDP.md` for the complete protocol and deployment notes.
+
+## License
+
+The Davis UDP helper and tests are distributed under GPLv3; see `LICENSE`.
+`THIRD_PARTY_NOTICES.md` records the WeeWX, Rtldavis, and MQTTSubscribe notices
+and the licenses of separately deployed dependencies.

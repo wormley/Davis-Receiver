@@ -18,7 +18,7 @@
 # cmake/ninja/python3. No device access -- flash from the host.
 set -euo pipefail
 
-IMAGE="${RP2350_BUILD_IMAGE:-registry.wormley.com/ai/rp2350-build:latest}"
+IMAGE="${DAVIS_BUILD_IMAGE:-${RP2350_BUILD_IMAGE:-davis-receiver-build:latest}}"
 CCACHE_VOLUME="${RP2350_CCACHE_VOLUME:-rp2350-ccache}"
 WORK_DIR="${PWD}"
 
@@ -35,10 +35,12 @@ Options:
       --keep-id            keep host uid inside the container (build output is
                            then owned by you, not root; needs a capable host)
       --no-cache-volume    don't mount the shared ccache volume
-      --image IMAGE        override image name (default: \$RP2350_BUILD_IMAGE)
+      --image IMAGE        override image name (default: \$DAVIS_BUILD_IMAGE)
   -h, --help               this help
 
 Environment:
+  DAVIS_BUILD_IMAGE        defaults to davis-receiver-build:latest
+  RP2350_BUILD_IMAGE       legacy image override
   PICO_SDK_PATH            defaults to /opt/pico-sdk inside the container
   IDF_PATH                 defaults to /opt/esp-idf inside the container
   IDF_TOOLS_PATH           defaults to /opt/esp-tools inside the container

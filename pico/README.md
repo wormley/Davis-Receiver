@@ -3,7 +3,7 @@ RP2350 / Pico 2 W and Heltec WiFi LoRa 32 V3
 
 A native Pico SDK port with direct UDP input to WeeWX is documented in
 [RP2350.md](RP2350.md). Build it with `./build-pico2w.sh` using the supplied
-`registry.wormley.com/ai/rp2350-build:latest` container. The original Arduino
+`davis-receiver-build:latest` container. The original Arduino
 environment remains in `platformio.ini` for the Feather M0.
 
 The parallel native ESP-IDF implementation for the Heltec WiFi LoRa 32 V3 is in
@@ -67,7 +67,7 @@ The main radio poll loop was rewritten to be polled from the arduino main loop. 
 
 License
 -------
-Portions of this code are GNU GPL and others are CC-BY-SA, see the individual files for details.
+Portions of this code are GNU GPL and others are CC-BY-SA, see the individual files for details. The original project code is distributed under GPLv3; see `LICENSE` and `THIRD_PARTY_NOTICES.md` for the complete license scope and retained component notices.
 
 The parallel Heltec port additionally acknowledges **gsa700/davis-rx**
 (GPLv3-or-later), **RadioLib** (MIT), **ESP-IDF** (Apache-2.0), and the Heltec
