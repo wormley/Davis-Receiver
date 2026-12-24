@@ -26,12 +26,11 @@ add_executable(feather_davis_pico2w
     pico2w/settings.cpp
     pico2w/udp_sender.cpp
     pico2w/web_server.cpp
-    src/DavisRFM69.cpp
+    pico2w/DavisRFM69.cpp
 )
 
 target_include_directories(feather_davis_pico2w PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}
-    ${CMAKE_CURRENT_LIST_DIR}/src
     ${CMAKE_CURRENT_LIST_DIR}/pico2w
     ${CMAKE_CURRENT_LIST_DIR}/pico2w/portal_dhcp
     ${CMAKE_CURRENT_LIST_DIR}/pico2w/portal_dns

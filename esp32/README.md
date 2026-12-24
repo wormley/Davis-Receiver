@@ -5,8 +5,8 @@ It receives the Davis ISS/AVS frequency-hopped GFSK signal with the onboard
 SX1262, displays readings on the onboard SSD1306 OLED, optionally reads an
 external BME280, and sends observations directly to WeeWX over UDP. It does not
 use Arduino, PlatformIO, a serial adapter, `rfmdavis.py`, or `rtldavis`.
-The original Feather-M0 Arduino project and the RP2350/Pico 2 W port remain in
-`../pico/`.
+The RP2350/Pico 2 W native port is in `../pico/`. This bundle does not require
+an Arduino or PlatformIO project.
 
 ## Features
 
@@ -232,8 +232,9 @@ tables were derived:
 - **Feather-Davis-PIO / FeatherM0_Davis_ISS_rx**, originally from
   `https://github.com/jlf001/FeatherM0_Davis_ISS_rx/`, with modifications from
   `https://github.com/kobuki/VPTools` and `https://github.com/dekay/DavisRFM69`.
-  The original files carry GPL and CC-BY-SA notices; see
-  `../pico/README.md` and the individual source headers.
+  The legacy Arduino sketch was upstream provenance and is not included in this
+  native-only bundle. The inherited DavisRFM69 sources retain their GPL and
+  CC-BY-SA notices in `../pico/pico2w/`.
 - **gsa700/davis-rx**, `https://github.com/gsa700/davis-rx`, GPLv3-or-later;
   used as an upstream reference for the Davis receiver adaptation. Its license
   and copyright notices remain applicable to derived material.

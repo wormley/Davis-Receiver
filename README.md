@@ -40,12 +40,10 @@ WeeWX checkouts, and local build artifacts.
 ```text
 Davis-Receiver/
 ├── README.md                 # this file
-├── pico/                     # RP2350/Pico 2 W native firmware and Feather-M0 source
+├── pico/                     # RP2350/Pico 2 W native firmware
 │   ├── CMakeLists.txt
 │   ├── build-pico2w.sh
-│   ├── pico2w/               # Pico SDK radio, Wi-Fi, MQTT, portal, settings, web UI
-│   ├── src/                  # original Feather-M0/Arduino radio implementation
-│   ├── platformio.ini        # original Arduino build support
+│   ├── pico2w/               # native Pico SDK radio, Wi-Fi, MQTT, portal, settings, web UI
 │   └── RP2350.md
 ├── esp32/                    # native ESP-IDF Heltec WiFi LoRa 32 V3 firmware
 │   ├── CMakeLists.txt
@@ -116,8 +114,8 @@ on the device. Settings persist across reboots and ordinary firmware flashes;
 increment `DAVIS_SETTINGS_VERSION` or `HELTEC_SETTINGS_VERSION` in the relevant
 `config.h` to make the compile-time defaults override the saved settings.
 
-The original Feather-M0 Arduino implementation remains in `pico/src/` and
-`pico/platformio.ini`; the native Pico SDK implementation is separate.
+Both firmware targets are native implementations. The legacy Arduino sketch
+and PlatformIO configuration are not included in this bundle.
 
 ## WeeWX helper
 

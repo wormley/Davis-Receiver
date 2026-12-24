@@ -6,8 +6,10 @@ licenses. In particular, the inherited DavisRFM69 frequency data carries
 CC-BY-SA 3.0 attribution and is not relicensed by this file.
 
 - Feather-Davis-PIO and its FeatherM0_Davis_ISS_rx heritage:
-  https://github.com/jlf001/FeatherM0_Davis_ISS_rx/ ; see the GPL/CC-BY-SA
-  notices in the original source files and `../pico/README.md`.
+  https://github.com/jlf001/FeatherM0_Davis_ISS_rx/ . The legacy Arduino sketch
+  is upstream provenance and is not included in this native-only bundle. The
+  inherited DavisRFM69 sources and frequency data retain their GPL/CC-BY-SA
+  notices in `../pico/pico2w/` and `main/frequencies.h`.
 - VPTools: https://github.com/kobuki/VPTools ; DavisRFM69:
   https://github.com/dekay/DavisRFM69 . The frequency words and packet logic
   retain their original attribution.

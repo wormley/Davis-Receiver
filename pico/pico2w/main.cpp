@@ -104,7 +104,7 @@ void send_davis_packet(RadioData *rd) {
     }
 
 #if DAVIS_SERIAL_RAW
-    // Keep a USB diagnostic compatible with the old rfmdavis.py input format.
+    // Keep an optional USB serial diagnostic for host-side tools.
     printf("%lu: ", (unsigned long)(time_us_64() / 1000));
     for (uint8_t i = 0; i < DAVIS_PACKET_LEN; ++i) printf("%02X", packet[i]);
     printf(" %lu %lu %.2f %d %s msg.ID=%u\n",

@@ -5,13 +5,14 @@ The original project code in this directory is distributed under GPLv3; see
 copyright notices. This file does not relicense those components.
 
 - **Feather-Davis-PIO / FeatherM0_Davis_ISS_rx**:
-  https://github.com/jlf001/FeatherM0_Davis_ISS_rx/ — GPL and CC-BY-SA notices
-  in the original files.
+  https://github.com/jlf001/FeatherM0_Davis_ISS_rx/ — upstream reference for
+  the legacy Arduino implementation; that sketch is not included in this
+  native-only bundle.
 - **VPTools / DavisRFM69**: https://github.com/kobuki/VPTools and
   https://github.com/dekay/DavisRFM69 — CC-BY-SA 3.0 notices in the inherited
-  radio source and frequency files.
+  radio source and frequency files in `pico2w/`.
 - **RFM69 register definitions**: Felix Rusu / LowPowerLab — GPLv2-or-later;
-  see the notice in `src/RFM69registers.h`.
+  see the notice in `pico2w/RFM69registers.h`.
 - **gsa700/davis-rx**: https://github.com/gsa700/davis-rx — GPLv3-or-later;
   used as an upstream reference for the Davis adaptation.
 - **Raspberry Pi Pico SDK**: https://github.com/raspberrypi/pico-sdk — BSD-3-Clause
